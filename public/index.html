@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pro CRM - HTMX Edition</title>
+    <link rel="stylesheet" href="/style.css" />
+    <!-- 
+        PRO TIP: Always include the HTMX script from a CDN for quick prototyping, 
+        but host it locally for production projects.
+    -->
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+  </head>
+  <body>
+    <div class="container">
+      <header class="header">
+        <div>
+          <h1>Pro CRM</h1>
+          <p style="color: #64748b">Production-ready Hypermedia Dashboard</p>
+        </div>
+
+        <!-- 
+                PATTERN: ACTIVE SEARCH
+                hx-post: Sends a POST request to /search
+                hx-trigger: keyword 'keyup changed delay:500ms'
+                   - keyup: fires on every key press
+                   - changed: only fires if the input value actually changed
+                   - delay:500ms: prevents spamming the server (debouncing)
+                hx-target: Put the results into the #user-table-body
+                hx-indicator: Show the #search-indicator while the request is in flight
+            -->
+        <div style="position: relative">
+          <input
+            type="text"
+            name="search"
+            placeholder="Search clients..."
+            class="search-input"
+            hx-post="/search"
+            hx-trigger="keyup changed delay:500ms"
+            hx-target="#user-table-body"
+            hx-indicator="#search-spinner"
+          />
+
+          <span
+            id="search-spinner"
+            class="htmx-indicator"
+            style="position: absolute; right: 15px; top: 12px"
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <style>
+                .spinner_P8_m {
+                  transform-origin: center;
+                  animation: spinner_m6Wn 0.75s infinite linear;
+                }
+                @keyframes spinner_m6Wn {
+                  100% {
+                    transform: rotate(360deg);
+                  }
+                }
+              </style>
+              <path
+                d="M12,1A11,11,0,1,0,23,12,11,11,0,0,0,12,1Zm0,19a8,8,0,1,1,8-8A8,8,0,0,1,12,20Z"
+                opacity=".25"
+              />
+              <path
+                d="M10.14,1.16a11,11,0,0,0-9,8.92A1.59,1.59,0,0,0,2.46,12,1.52,1.52,0,0,0,4.11,10.7a8,8,0,0,1,6.66-6.61A1.42,1.42,0,0,0,12,2.69,1.57,1.57,0,0,0,10.14,1.16Z"
+                class="spinner_P8_m"
+              />
+            </svg>
+          </span>
+        </div>
+      </header>
+
+      <main class="glass-panel">
+        <table class="user-table">
+          <thead>
+            <tr>
+              <th>Selection</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <!--
+                    PATTERN: INITIAL LOAD
+                    hx-get: Fetch the initial user list
+                    hx-trigger: 'load' fires as soon as the element hits the DOM
+                    hx-swap: Replace the innerHTML of this body
+                -->
+          <tbody
+            id="user-table-body"
+            hx-get="/users"
+            hx-trigger="load"
+            hx-target="this"
+          >
+            <tr>
+              <td colspan="5" style="text-align: center; padding: 3rem">
+                Loading database...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div style="padding: 1rem; text-align: center">
+          <!-- 
+                    PATTERN: INFINITE SCROLL / LOAD MORE
+                    Instead of complex JS, we just point a button at /users?page=2
+                -->
+          <button
+            class="btn btn-primary"
+            hx-get="/users?page=2"
+            hx-target="#user-table-body"
+            hx-swap="beforeend"
+          >
+            Load More
+          </button>
+        </div>
+      </main>
+
+      <footer style="margin-top: 2rem; color: #475569; font-size: 0.875rem">
+        Built with <strong>HTMX</strong> &amp; Pure HTML. No React/Vue/Angular
+        required.
+      </footer>
+    </div>
+  </body>
+</html>
